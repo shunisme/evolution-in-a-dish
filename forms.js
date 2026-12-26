@@ -1,4 +1,4 @@
-/* The real tree of life, cut down to 58 well-known living things. Dates are in millions of years ago and are rounded
+/* The real tree of life, cut down to well-known living things. More kinds are added by the files that load after this one. Dates are in millions of years ago and are rounded
    textbook figures; "up" is the closest listed relative on the way to it, not always a direct ancestor.
    Colours of extinct animals are guesses, as they are in every museum. */
 const PI = Math.PI;
@@ -166,9 +166,12 @@ const TAXA = {
   smilodon: W('Smilodon', 'Sabre-toothed cat', 2.5, .01, 'shrew', 1.9, 'land', 1, 'fur', ['#a87c48', '#6f4d2c', '#e8d4b0'], [0, .8, .4], { form: 'smilodon', social: .6, note: 'Its fangs were as long as a hand.' }),
   mammoth: W('Mammuthus', 'Woolly mammoth', .7, .004, 'shrew', 5, 'land', 0, 'fur', ['#5a3a24', '#3f281a', '#74492c'], [0, .2, .1], { form: 'mammoth', social: .9, cold: 1, note: 'The last ones died out only about 4,000 years ago, after the pyramids were built.' })
 };
-for (const k in TAXA) { TAXA[k].id = k; TAXA[k].form ||= k; }
+/* add a species, or change some details of one already here. "as" names an older kind whose way of moving it shares */
+const animal = (id, o) => { const t = TAXA[id] = { ...TAXA[id], ...o, id }; t.form ||= F[id] ? id : t.as; t.as ||= id; return t; };
+for (const k in TAXA) animal(k, {});
 /* the clock: simulated time against millions of years ago */
-const CLOCK = [[0, 3800], [35, 1800], [65, 1000], [90, 600], [150, 541], [260, 485], [350, 443], [410, 419], [540, 359], [660, 299], [770, 252], [900, 201], [1050, 145], [1230, 66], [1400, 23], [1500, 2.6], [1560, 0]];
+/* the clock runs slower when many animals come and go, such as the last days of the dinosaurs */
+const CLOCK = [[0, 3800], [35, 1800], [65, 1000], [90, 600], [145, 541], [175, 521], [275, 485], [360, 443], [420, 419], [550, 359], [670, 299], [780, 252], [910, 201], [1010, 160], [1100, 145], [1180, 100], [1250, 78], [1310, 68], [1370, 66], [1560, 23], [1690, 5], [1830, 1], [1910, 0]];
 const agoAt = t => { for (let i = 1; i < CLOCK.length; i++) if (t < CLOCK[i][0]) return lerp(CLOCK[i - 1][1], CLOCK[i][1], (t - CLOCK[i - 1][0]) / (CLOCK[i][0] - CLOCK[i - 1][0])); return 0; };
 const timeOf = m => { for (let i = 1; i < CLOCK.length; i++) if (m >= CLOCK[i][1]) return lerp(CLOCK[i - 1][0], CLOCK[i][0], (CLOCK[i - 1][1] - m) / (CLOCK[i - 1][1] - CLOCK[i][1] || 1)); return CLOCK.at(-1)[0]; };
 const PERIODS = [[4000, 'Archean'], [2500, 'Proterozoic'], [635, 'Ediacaran'], [541, 'Cambrian'], [485, 'Ordovician'], [443, 'Silurian'], [419, 'Devonian'], [359, 'Carboniferous'], [299, 'Permian'], [252, 'Triassic'], [201, 'Jurassic'], [145, 'Cretaceous'], [66, 'Paleogene'], [23, 'Neogene'], [2.6, 'Ice Age'], [.01, 'Today']];
