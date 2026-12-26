@@ -15,7 +15,7 @@ const GEO = {
     const N = L.N, n = N * N, R = L.R, G = L.G0 = { Z0: L.H.slice(), RG0: L.RG.slice(), TT0: L.TT.slice(), LV0: L.LV.slice(), ash: new Float32Array(n), edge: new Float32Array(n), dune: new Float32Array(n), rowT: new Float32Array(N).fill(L.t), row: 0, shift: 0, sum: 0, land: 0, cells: 0, shown: L.t, dirty: false, next: GEO.first + L.r() * 50, springs: [], coneN: 0 };
     L.WET = new Float32Array(n); /* 0..1, where rivers run */
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const id = j * N + i, x = (i / (N - 1) * 2 - 1) * R, z = (j / (N - 1) * 2 - 1) * R; G.edge[id] = GEO.edge(Math.hypot(x, z) / R); G.dune[id] = (x * .8 + z * .45 + L.fbm(x * .08, z * .08, 3) * 9) * .55; }
-    let a = 0, b = 0; for (let k = 0; k < n; k++) if (G.edge[k] > 0) { b++; if (L.H[k] > 0) a++; } G.goal = clamp(a / b, .44, .56); G.share = a / b;
+    let a = 0, b = 0; for (let k = 0; k < n; k++) if (G.edge[k] > 0) { b++; if (L.H[k] > 0) a++; } G.goal = clamp(a / b, .24, .5); G.share = a / b; PLATES.settle(L);
     GEO.fault(L); return G;
   },
   fault(L) { const a = L.r() * 6.283, q = L.r() * L.R * .45, b = L.r() * 6.283, G = L.G0; G.f = { x: Math.cos(b) * q, z: Math.sin(b) * q, a, dx: L.n() * .012, dz: L.n() * .012, until: L.t + 350 + L.r() * 300, o: L.r() * 900 }; },
@@ -73,7 +73,7 @@ Life.prototype.geology = function (dt) {
     for (let k = 0; k < GEO.DROPS; k++) { if (k < 14 && G.springs.length) { const s = G.springs[k % G.springs.length]; GEO.drop(L, s + (L.r() * 3 | 0) - 1, 1); } else { const id = (1 + L.r() * (N - 2) | 0) * N + 1 + (L.r() * (N - 2) | 0); if (edge[id] && H[id] > sea + .3) GEO.drop(L, id, .45); } } }
   /* 3. volcanoes slowly rebuild themselves */
   const c = L.cones[G.coneN = (G.coneN + 1) % L.cones.length]; if (!c.rising) GEO.disc(L, c.x, c.z, c.w, (id, d) => { const y = GEO.cone(c, d), dd = y - H[id]; if (dd > 0 || d < c.w * .17) H[id] += clamp(dd * .008 * dt * L.cones.length, -.05, .05) * edge[id]; });
-  G.dirty = true;
+  PLATES.tick(L); G.dirty = true;
   /* 4. slow disasters already under way */
   if (L.erupts?.length) L.erupts = L.erupts.filter(e => GEO.flow(L, e, dt)); if (L.rising) GEO.rise(L, dt);
   /* 5. something new */
