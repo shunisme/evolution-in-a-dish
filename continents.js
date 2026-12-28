@@ -77,7 +77,7 @@ const PLATES = {
     G.springs = G.springs.map(id => { const m = mv[old[id]]; return m ? id + m[0] + m[1] * N : id; }).filter(id => id > N && id < N * N - N);
     /* animals ride along. Swimmers in the way are pushed ahead of the land */
     for (const c of L.pop) { if (c.dead) continue; let m = !(c.p.fly && old[L.cellAt(c.x, c.z)] < 0) && mv[at(c.x, c.z)]; if (!m && !c.p.fly && !L.fits(c.tax, L.h(c.x, c.z), c.x, c.z)) m = mv[W.own[L.cellAt(c.x, c.z)]]; if (!m) continue; const x = m[0] * cs, z = m[1] * cs; for (const k of ['x', 'tx', 'qx']) if (c[k] !== undefined) c[k] += x; for (const k of ['z', 'tz', 'qz']) if (c[k] !== undefined) c[k] += z; if (c.sea) c.sea = null; }
-    for (const m of L.meat) ride(m);
+    for (const m of L.meat) ride(m); for (const b of L.bodies) ride(b);
     /* plants ride too. Those in front of the land are covered, and new ones start on the sea floor that opened behind it */
     const open = []; for (let id = 0; id < old.length; id += 1) if (old[id] >= 0 && W.own[id] < 0) open.push(id); let cut = false; for (const f of L.food) { const k = at(f.x, f.z); if (ride(f)) cut = true; const q = Math.hypot(f.x, f.z); if (k < 0 && W.own[L.cellAt(f.x, f.z)] >= 0 || k >= 0 && W.own[L.cellAt(f.x, f.z)] !== k || q > L.R * .965) { let x, z, i = 0; do { const id = open.length && i < 8 ? open[L.r() * open.length | 0] : L.r() * N * N | 0; x = (id % N - mid + L.r() - .5) * cs; z = ((id / N | 0) - mid + L.r() - .5) * cs; } while (Math.hypot(x, z) > L.R * .955 && ++i < 40); f.x = x; f.z = z; f.type = ''; cut = true; } }
     if (cut) { for (const q of L.fg) q.length = 0; for (const f of L.food) L.fg[L.cell(f.x, f.z)].push(f); L.retype(false); }
